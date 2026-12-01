@@ -34,6 +34,9 @@ function setMeta(html, attribute, name, content) {
 }
 
 export async function onRequestGet(context) {
+return new Response("MA NEWS FUNCTION WORKING", {
+  headers: { "content-type": "text/plain; charset=utf-8" }
+});  
   const asset = await context.next();
 
   try {
