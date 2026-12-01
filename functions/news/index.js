@@ -168,6 +168,7 @@ const asset = await context.next();
     headers.delete("content-encoding");
     headers.delete("etag");
     headers.set("content-type", "text/html; charset=utf-8");
+    headers.set("cache-control", "no-store, max-age=0");
 
     return new Response(html, {
       status: asset.status,
