@@ -11,9 +11,9 @@
 <meta property="og:site_name" content="MA News 24">
 <meta property="og:title" content="MA News 24 – Latest India, World and Maharashtra News">
 <meta property="og:description" content="Latest breaking news, India news, world news and Maharashtra updates on MA News 24.">
-<meta property="og:url" content="https://inspiring-platypus-ac362f.netlify.app/">
+<meta property="og:url" content="https://ma-news-24.pages.dev/">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="https://inspiring-platypus-ac362f.netlify.app/">
+<link rel="canonical" href="https://ma-news-24.pages.dev/">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -275,10 +275,10 @@ function renderNews() {
   $("categoryCount").textContent = `${rows.length} ${rows.length === 1 ? "story" : "stories"}`;
   $("list").innerHTML = rows.length ? rows.map(n => `
     <article class="card">
-      <span class="cat">${esc(n.category)}</span><h3><a class="story-link" href="news.html?id=${encodeURIComponent(n.id)}">${esc(n.title)}</a></h3>
+      <span class="cat">${esc(n.category)}</span><h3><a class="story-link" href="/news?id=${encodeURIComponent(n.id)}">${esc(n.title)}</a></h3>
       ${n.image_url ? `<img src="${esc(n.image_url)}" alt="" loading="lazy" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px">` : ""}
       <p>${esc(n.description || "")}</p>
-      <p><a class="read-story" href="news.html?id=${encodeURIComponent(n.id)}">Read full story →</a></p>
+      <p><a class="read-story" href="/news?id=${encodeURIComponent(n.id)}">Read full story →</a></p>
       <small>${new Date(n.created_at).toLocaleString("en-IN")}</small>
       <div class="share-row" aria-label="Share this news">
         <button class="share-btn" type="button" data-share="whatsapp" data-id="${esc(n.id)}">WhatsApp</button>
@@ -305,7 +305,7 @@ $("list").addEventListener("click", async e => {
   if (!button) return;
   const story = allNews.find(n => String(n.id) === button.dataset.id);
   if (!story) return;
-  const url = new URL("news.html", window.location.href);
+  const url = new URL("/news", window.location.origin);
   url.searchParams.set("id", String(story.id));
   const shareUrl = url.toString();
   const shareText = `${story.title} - MA News 24`;
@@ -345,9 +345,9 @@ function renderHighlights() {
     return;
   }
   const lead = allNews.find(n => n.is_featured) || allNews[0];
-  $("lead").innerHTML = `${lead.is_featured ? `<span class="featured-tag">FEATURED NEWS</span>` : `<span class="cat">Top story</span>`}${lead.image_url ? `<img class="featured-photo" src="${esc(lead.image_url)}" alt="${esc(lead.title)}">` : ""}<span class="cat">${esc(lead.category)}</span><h1><a class="story-link" href="news.html?id=${encodeURIComponent(lead.id)}">${esc(lead.title)}</a></h1><p>${esc(lead.description || "")}</p><p><a class="read-story" href="news.html?id=${encodeURIComponent(lead.id)}">Read full story →</a></p><small>MA News 24 · ${new Date(lead.created_at).toLocaleString("en-IN")}</small>`;
+  $("lead").innerHTML = `${lead.is_featured ? `<span class="featured-tag">FEATURED NEWS</span>` : `<span class="cat">Top story</span>`}${lead.image_url ? `<img class="featured-photo" src="${esc(lead.image_url)}" alt="${esc(lead.title)}">` : ""}<span class="cat">${esc(lead.category)}</span><h1><a class="story-link" href="/news?id=${encodeURIComponent(lead.id)}">${esc(lead.title)}</a></h1><p>${esc(lead.description || "")}</p><p><a class="read-story" href="/news?id=${encodeURIComponent(lead.id)}">Read full story →</a></p><small>MA News 24 · ${new Date(lead.created_at).toLocaleString("en-IN")}</small>`;
   $("focus").innerHTML = allNews.slice(1, 4).map(n =>
-    `<div class="item"><span class="cat">${esc(n.category)}</span><h3><a class="story-link" href="news.html?id=${encodeURIComponent(n.id)}">${esc(n.title)}</a></h3><small>${new Date(n.created_at).toLocaleString("en-IN")}</small></div>`
+    `<div class="item"><span class="cat">${esc(n.category)}</span><h3><a class="story-link" href="/news?id=${encodeURIComponent(n.id)}">${esc(n.title)}</a></h3><small>${new Date(n.created_at).toLocaleString("en-IN")}</small></div>`
   ).join("") || `<div class="item">More stories coming soon.</div>`;
 }
 
