@@ -127,7 +127,7 @@ const asset = await context.next();
 
     let html = await asset.text();
     html = html.replace(
-      /<main\\b(?=[^>]*\\bid=["']article["'])[^>]*>[\\s\\S]*?<\\/main>/i,
+      /<main\b(?=[^>]*\bid=["']article["'])[^>]*>[\s\S]*?<\/main>/i,
       `<main id="article" class="article">${articleHtml}</main>`
     );
 
