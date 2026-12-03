@@ -109,7 +109,27 @@ const asset = await context.next();
       "image": imageUrl ? [imageUrl] : undefined
     };
 
+    const dateText = validDate
+      ? new Date(validDate).toLocaleString("en-IN")
+      : "MA News 24";
+
+    const articleHtml = `
+      <div class="category">${escapeHtml(story.category || "News")}</div>
+      <h1>${escapeHtml(story.title || "Latest News")}</h1>
+      <div class="meta">MA News 24 · ${escapeHtml(dateText)}</div>
+      ${imageUrl ? `<img class="hero" src="${escapeHtml(imageUrl)}" alt="${escapeHtml(story.title || "News image")}">` : ""}
+      <div class="body">${escapeHtml(story.description || "")}</div>
+      <div class="share">
+        <a href="https://wa.me/?text=${encodeURIComponent((story.title || "News") + " - " + canonical)}" target="_blank" rel="noopener">Share on WhatsApp</a>
+        <a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(canonical)}" target="_blank" rel="noopener">Share on Facebook</a>
+      </div>
+    `;
+
     let html = await asset.text();
+    html = html.replace(
+      /<main\\b(?=[^>]*\\bid=["']article["'])[^>]*>[\\s\\S]*?<\\/main>/i,
+      `<main id="article" class="article">${articleHtml}</main>`
+    );
 
     html = html.replace(
       /<title>[\s\S]*?<\/title>/i,
