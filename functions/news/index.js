@@ -17,6 +17,31 @@ function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+async function statusResponse(asset, status, message) {
+  const html = await asset.text();
+  const safeMessage = escapeHtml(message);
+  const detail = status === 404
+    ? "This story may have been unpublished or the link is incorrect."
+    : "Please try again shortly.";
+  const body = html.replace(
+    /<main\b(?=[^>]*\bid=["']article["'])[^>]*>[\s\S]*?<\/main>/i,
+    '<main id="article" class="article"><h1>' + safeMessage + '</h1><p>' + detail + '</p><a href="/">Return to MA News 24</a></main>'
+  );
+  const headers = new Headers(asset.headers);
+  headers.delete("content-length");
+  headers.delete("content-encoding");
+  headers.delete("etag");
+  headers.set("content-type", "text/html; charset=utf-8");
+  headers.set("cache-control", "no-store, max-age=0");
+  if (status === 404) headers.set("x-robots-tag", "noindex");
+  if (status === 503) headers.set("retry-after", "300");
+  return new Response(body, {
+    status,
+    statusText: status === 404 ? "Not Found" : "Service Unavailable",
+    headers
+  });
+}
+
 function setMeta(html, attribute, name, content) {
   const safeName = escapeRegExp(name);
   const pattern = new RegExp(
@@ -40,7 +65,8 @@ const asset = await context.next();
     const url = new URL(context.request.url);
     const id = url.searchParams.get("id");
 
-    if (!id || !asset.ok) return asset;
+    if (!asset.ok) return asset;
+    if (!id) return await statusResponse(asset, 404, "Article not found");
 
     const apiUrl = new URL(`${SUPABASE_URL}/rest/v1/news`);
 
@@ -59,12 +85,12 @@ const asset = await context.next();
       }
     });
 
-    if (!response.ok) return asset;
+    if (!response.ok) return await statusResponse(asset, 503, "News temporarily unavailable");
 
     const stories = await response.json();
     const story = Array.isArray(stories) ? stories[0] : null;
 
-    if (!story) return asset;
+    if (!story) return await statusResponse(asset, 404, "Article not found");
 
     const title = `${story.title || "Latest News"} | MA News 24`;
 
@@ -96,10 +122,10 @@ const asset = await context.next();
       "headline": story.title || "Latest News",
       "description": description,
       "datePublished": validDate,
-      "dateModified": validDate,
       "author": {
         "@type": "Organization",
-        "name": "MA News 24"
+        "name": "MA News 24",
+        "url": `${SITE}/about.html`
       },
       "publisher": {
         "@type": "Organization",
