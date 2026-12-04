@@ -27,6 +27,8 @@ async function statusResponse(asset, status, message) {
     /<main\b(?=[^>]*\bid=["']article["'])[^>]*>[\s\S]*?<\/main>/i,
     '<main id="article" class="article"><h1>' + safeMessage + '</h1><p>' + detail + '</p><a href="/">Return to MA News 24</a></main>'
   );
+  // Stop the static client loader from overwriting server-side 404/503 content.
+  const cleanBody = body.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
   const headers = new Headers(asset.headers);
   headers.delete("content-length");
   headers.delete("content-encoding");
@@ -35,7 +37,7 @@ async function statusResponse(asset, status, message) {
   headers.set("cache-control", "no-store, max-age=0");
   if (status === 404) headers.set("x-robots-tag", "noindex");
   if (status === 503) headers.set("retry-after", "300");
-  return new Response(body, {
+  return new Response(cleanBody, {
     status,
     statusText: status === 404 ? "Not Found" : "Service Unavailable",
     headers
