@@ -224,6 +224,6 @@ const asset = await context.next();
 
   } catch (error) {
     console.error("MA News Article SEO Error:", error);
-    return asset;
+    return await statusResponse(asset, 503, "News temporarily unavailable");
   }
 }
