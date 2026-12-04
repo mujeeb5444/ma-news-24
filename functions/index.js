@@ -116,11 +116,11 @@ export async function onRequestGet(context) {
       `<div class="lead" id="lead">${leadHtml}</div>`
     );
     html = html.replace(
-      /<div\b(?=[^>]*\bid=["']focus["'])[^>]*>[\s\S]*?<\/div>/i,
+      '<div id="focus"><div class="item">Loading latest stories…</div></div>',
       `<div id="focus">${focusHtml}</div>`
     );
     html = html.replace(
-      /<div\b(?=[^>]*\bid=["']list["'])[^>]*>[\s\S]*?<\/div>/i,
+      '<div class="grid" id="list"><div class="card">Connecting to the news database…</div></div>',
       `<div class="grid" id="list">${listHtml}</div>`
     );
 
