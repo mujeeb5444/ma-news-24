@@ -159,6 +159,33 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 .story-link{color:inherit;text-decoration:none}.story-link:hover,.read-story:hover{text-decoration:underline}.read-story{display:inline-block;color:var(--brand);font-weight:700;text-decoration:none}
 </style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://ma-news-24.pages.dev/#organization",
+      "name": "MA News 24",
+      "url": "https://ma-news-24.pages.dev/",
+      "email": "mujeeb.5444@gmail.com",
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "reader and editorial enquiries",
+        "email": "mujeeb.5444@gmail.com"
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://ma-news-24.pages.dev/#website",
+      "url": "https://ma-news-24.pages.dev/",
+      "name": "MA News 24",
+      "publisher": {"@id": "https://ma-news-24.pages.dev/#organization"},
+      "inLanguage": "en-IN"
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <div class="ticker" aria-label="Breaking news"><div class="wrap"><span class="ticker-label">Breaking</span><div class="ticker-window"><div class="ticker-track" id="brk"><span class="ticker-message">Loading breaking news…</span></div></div></div></div>
