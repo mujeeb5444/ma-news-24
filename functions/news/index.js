@@ -158,6 +158,7 @@ const asset = await context.next();
         }
       },
       "articleSection": story.category || "News",
+      "breadcrumb": {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":SITE},{"@type":"ListItem","position":2,"name":story.category || "News"},{"@type":"ListItem","position":3,"name":story.title || "Latest News"}]},
       "image": imageUrl ? [imageUrl] : undefined
     };
 
@@ -192,10 +193,12 @@ const asset = await context.next();
         ).join("")}</ul></section>`
       : "";
 
+    const readingMinutes = Math.max(1, Math.ceil(String(sourceInfo.body || "").trim().split(/\s+/).filter(Boolean).length / 200));
     const articleHtml = `
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><span>${escapeHtml(story.category || "News")}</span><span aria-hidden="true">›</span><span aria-current="page">${escapeHtml(story.title || "Latest News")}</span></nav>
       <div class="category">${escapeHtml(story.category || "News")}</div>
       <h1>${escapeHtml(story.title || "Latest News")}</h1>
-      <div class="meta">By <a href="/author.html">MA News 24 Editorial Desk</a> · Published <time${validDate ? ` datetime="${escapeHtml(validDate)}"` : ""}>${escapeHtml(dateText)}</time></div>
+      <div class="meta">By <a href="/author.html">MA News 24 Editorial Desk</a> · Published <time${validDate ? ` datetime="${escapeHtml(validDate)}"` : ""}>${escapeHtml(dateText)}</time> · ${readingMinutes} min read</div>
       ${imageUrl ? `<img class="hero" src="${escapeHtml(imageUrl)}" alt="${escapeHtml(story.title || "News image")}">` : ""}
       <div class="body">${escapeHtml(sourceInfo.body)}</div>
       ${sourceInfo.sources.length ? `<section class="sources"><strong>Sources &amp; References</strong><ul>${sourceInfo.sources.map((source, i) => `<li><a href="${escapeHtml(source)}" target="_blank" rel="noopener noreferrer">Source ${i + 1}</a></li>`).join("")}</ul></section>` : ""}
