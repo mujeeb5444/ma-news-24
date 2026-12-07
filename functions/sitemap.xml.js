@@ -40,6 +40,9 @@ export async function onRequestGet() {
       { loc: `${SITE}/editorial-policy.html`, lastmod: null },
       { loc: `${SITE}/corrections-policy.html`, lastmod: null },
       { loc: `${SITE}/author.html`, lastmod: null },
+      ...["national","international","maharashtra","local","politics","sports","entertainment","business","education","religion","technology","health"].map(slug => ({
+        loc: `${SITE}/category/${slug}`, lastmod: null
+      })),
       ...allNews.map(item => ({
         loc: `${SITE}/news?id=${encodeURIComponent(item.id)}`,
         lastmod: item.created_at
