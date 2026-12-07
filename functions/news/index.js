@@ -129,12 +129,19 @@ const asset = await context.next();
       "datePublished": validDate,
       "author": {
         "@type": "Organization",
-        "name": "MA News 24",
-        "url": `${SITE}/about.html`
+        "name": "MA News 24 Editorial Desk",
+        "url": `${SITE}/author.html`
       },
       "publisher": {
         "@type": "Organization",
-        "name": "MA News 24"
+        "@id": `${SITE}#organization`,
+        "name": "MA News 24",
+        "url": `${SITE}/about.html`,
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "contactType": "editorial contact",
+          "email": "mujeeb.5444@gmail.com"
+        }
       },
       "articleSection": story.category || "News",
       "image": imageUrl ? [imageUrl] : undefined
