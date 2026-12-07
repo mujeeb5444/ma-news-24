@@ -165,6 +165,33 @@ const asset = await context.next();
       ? new Date(validDate).toLocaleString("en-IN")
       : "MA News 24";
 
+    // Fetch a few recent stories from the same category for internal discovery.
+    let relatedStories = [];
+    try {
+      const relatedUrl = new URL(`${SUPABASE_URL}/rest/v1/news`);
+      relatedUrl.searchParams.set("select", "id,title,category,created_at");
+      relatedUrl.searchParams.set("status", "eq.published");
+      relatedUrl.searchParams.set("id", `neq.${story.id}`);
+      if (story.category) relatedUrl.searchParams.set("category", `eq.${story.category}`);
+      relatedUrl.searchParams.set("order", "created_at.desc");
+      relatedUrl.searchParams.set("limit", "3");
+      const relatedResponse = await fetch(relatedUrl.toString(), {
+        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+      });
+      if (relatedResponse.ok) {
+        const rows = await relatedResponse.json();
+        if (Array.isArray(rows)) relatedStories = rows;
+      }
+    } catch (relatedError) {
+      console.error("Related news lookup failed:", relatedError);
+    }
+
+    const relatedHtml = relatedStories.length
+      ? `<section class="related-news"><h2>Related News</h2><ul>${relatedStories.map(item =>
+          `<li><a href="/news?id=${encodeURIComponent(item.id)}">${escapeHtml(item.title || "Read this story")}</a><span>${escapeHtml(item.category || "News")}</span></li>`
+        ).join("")}</ul></section>`
+      : "";
+
     const articleHtml = `
       <div class="category">${escapeHtml(story.category || "News")}</div>
       <h1>${escapeHtml(story.title || "Latest News")}</h1>
@@ -172,6 +199,7 @@ const asset = await context.next();
       ${imageUrl ? `<img class="hero" src="${escapeHtml(imageUrl)}" alt="${escapeHtml(story.title || "News image")}">` : ""}
       <div class="body">${escapeHtml(sourceInfo.body)}</div>
       ${sourceInfo.sources.length ? `<section class="sources"><strong>Sources &amp; References</strong><ul>${sourceInfo.sources.map((source, i) => `<li><a href="${escapeHtml(source)}" target="_blank" rel="noopener noreferrer">Source ${i + 1}</a></li>`).join("")}</ul></section>` : ""}
+      ${relatedHtml}
       <div class="share">
         <a href="https://wa.me/?text=${encodeURIComponent((story.title || "News") + " - " + canonical)}" target="_blank" rel="noopener">Share on WhatsApp</a>
         <a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(canonical)}" target="_blank" rel="noopener">Share on Facebook</a>
