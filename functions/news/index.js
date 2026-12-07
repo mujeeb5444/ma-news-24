@@ -147,7 +147,7 @@ const asset = await context.next();
     const articleHtml = `
       <div class="category">${escapeHtml(story.category || "News")}</div>
       <h1>${escapeHtml(story.title || "Latest News")}</h1>
-      <div class="meta">MA News 24 · ${escapeHtml(dateText)}</div>
+      <div class="meta">By <a href="/about.html">MA News 24</a> · Published <time${validDate ? ` datetime="${escapeHtml(validDate)}"` : ""}>${escapeHtml(dateText)}</time></div>
       ${imageUrl ? `<img class="hero" src="${escapeHtml(imageUrl)}" alt="${escapeHtml(story.title || "News image")}">` : ""}
       <div class="body">${escapeHtml(story.description || "")}</div>
       <div class="share">
