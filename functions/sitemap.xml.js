@@ -37,6 +37,8 @@ export async function onRequestGet() {
       { loc: `${SITE}/`, lastmod: null },
       { loc: `${SITE}/about.html`, lastmod: null },
       { loc: `${SITE}/contact.html`, lastmod: null },
+      { loc: `${SITE}/editorial-policy.html`, lastmod: null },
+      { loc: `${SITE}/corrections-policy.html`, lastmod: null },
       ...allNews.map(item => ({
         loc: `${SITE}/news?id=${encodeURIComponent(item.id)}`,
         lastmod: item.created_at
