@@ -196,6 +196,9 @@ setMeta('og:url',storyUrl,'property');
 
 if (data.image_url) {
 setMeta('og:image',data.image_url,'property');
+setMeta('og:image:alt',data.title || 'MA News 24 news image','property');
+setMeta('twitter:image',data.image_url,'name');
+setMeta('twitter:image:alt',data.title || 'MA News 24 news image','name');
 }
 
 const date = data.created_at ? new Date(data.created_at) : null;
