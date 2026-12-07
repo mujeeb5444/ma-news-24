@@ -234,6 +234,12 @@ const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
   "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
 }[ch]));
 
+const excerpt = value => {
+  const plain = String(value ?? "").replace(/<[^>]*>/g, " ").replace(/\\s+/g, " ").trim();
+  if (plain.length <= 220) return plain;
+  return plain.slice(0, 220).replace(/\\s+\\S*$/, "") + "…";
+};
+
 $("date").textContent = new Date().toLocaleDateString("en-IN", {
   weekday:"long", day:"numeric", month:"long", year:"numeric"
 });
@@ -277,7 +283,7 @@ function renderNews() {
     <article class="card">
       <span class="cat">${esc(n.category)}</span><h3><a class="story-link" href="/news?id=${encodeURIComponent(n.id)}">${esc(n.title)}</a></h3>
       ${n.image_url ? `<img src="${esc(n.image_url)}" alt="" loading="lazy" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px">` : ""}
-      <p>${esc(n.description || "")}</p>
+      <p>${esc(excerpt(n.description))}</p>
       <p><a class="read-story" href="/news?id=${encodeURIComponent(n.id)}">Read full story →</a></p>
       <small>${new Date(n.created_at).toLocaleString("en-IN")}</small>
       <div class="share-row" aria-label="Share this news">
@@ -345,7 +351,7 @@ function renderHighlights() {
     return;
   }
   const lead = allNews.find(n => n.is_featured) || allNews[0];
-  $("lead").innerHTML = `${lead.is_featured ? `<span class="featured-tag">FEATURED NEWS</span>` : `<span class="cat">Top story</span>`}${lead.image_url ? `<img class="featured-photo" src="${esc(lead.image_url)}" alt="${esc(lead.title)}">` : ""}<span class="cat">${esc(lead.category)}</span><h1><a class="story-link" href="/news?id=${encodeURIComponent(lead.id)}">${esc(lead.title)}</a></h1><p>${esc(lead.description || "")}</p><p><a class="read-story" href="/news?id=${encodeURIComponent(lead.id)}">Read full story →</a></p><small>MA News 24 · ${new Date(lead.created_at).toLocaleString("en-IN")}</small>`;
+  $("lead").innerHTML = `${lead.is_featured ? `<span class="featured-tag">FEATURED NEWS</span>` : `<span class="cat">Top story</span>`}${lead.image_url ? `<img class="featured-photo" src="${esc(lead.image_url)}" alt="${esc(lead.title)}">` : ""}<span class="cat">${esc(lead.category)}</span><h1><a class="story-link" href="/news?id=${encodeURIComponent(lead.id)}">${esc(lead.title)}</a></h1><p>${esc(excerpt(lead.description))}</p><p><a class="read-story" href="/news?id=${encodeURIComponent(lead.id)}">Read full story →</a></p><small>MA News 24 · ${new Date(lead.created_at).toLocaleString("en-IN")}</small>`;
   $("focus").innerHTML = allNews.slice(1, 4).map(n =>
     `<div class="item"><span class="cat">${esc(n.category)}</span><h3><a class="story-link" href="/news?id=${encodeURIComponent(n.id)}">${esc(n.title)}</a></h3><small>${new Date(n.created_at).toLocaleString("en-IN")}</small></div>`
   ).join("") || `<div class="item">More stories coming soon.</div>`;
