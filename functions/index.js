@@ -17,7 +17,7 @@ function cleanDescription(value) {
     .replace(/<[^>]*>/g, " ")
     .replace(/\s+/g, " ")
     .trim()
-    .slice(0, 300);
+    .slice(0, 220).replace(/\\s+\\S*$/, "…");
 }
 
 function formatDate(value) {
