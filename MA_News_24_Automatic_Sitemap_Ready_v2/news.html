@@ -43,7 +43,7 @@ body{margin:0;background:#f6f8fc;color:#101828;font:16px/1.7 Arial,sans-serif}
 .sources{margin-top:24px;padding-top:14px;border-top:1px solid #dde3ee;font-size:15px}.sources ul{margin:8px 0;padding-left:22px}.sources a{color:#0b4bd6}
 .related-news{margin-top:28px;padding-top:18px;border-top:1px solid #dde3ee}.related-news h2{font-size:22px;margin:0 0 12px}.related-news ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}.related-news li{padding:12px;border:1px solid #e4e7ec;border-radius:10px}.related-news a{display:block;color:#0b4bd6;font-weight:700;text-decoration:none}.related-news span{display:block;color:#667085;font-size:13px;margin-top:4px}
 .breadcrumbs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px;color:#667085;font-size:14px}.breadcrumbs a{color:#175cd3;text-decoration:none}.breadcrumbs a:hover{text-decoration:underline}
-.share{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.reaction-row{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 8px}.reaction-btn{border:1px solid #d0d5dd;border-radius:9px;padding:10px 16px;background:#fff;color:#101828;font:inherit;font-weight:700;cursor:pointer}.reaction-btn[aria-pressed="true"]{background:#eaf1ff;border-color:#175cd3;color:#175cd3}.reaction-btn:disabled{opacity:.6;cursor:wait}.reaction-status{color:#667085;font-size:13px;min-height:20px}.share{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
 .share a,.share button{border:1px solid #d0d5dd;border-radius:8px;padding:10px 14px;background:#fff;color:#101828;text-decoration:none;font:inherit;cursor:pointer}
 .status{color:#667085;padding:30px 0}
 footer{color:#667085;font-size:13px;padding:24px 0}
@@ -132,6 +132,51 @@ function showError(message) {
 document.getElementById('article').innerHTML =
 `<p class="status">${esc(message)}</p>
 <a class="back" href="/">Go to homepage</a>`;
+}
+
+
+async function setupArticleReactions(client, newsId) {
+  const row = document.getElementById('articleReactions');
+  const status = document.getElementById('articleReactionStatus');
+  if (!row) return;
+  const getVoterId = () => {
+    let id = localStorage.getItem('ma_news_voter_id');
+    if (!id) { id = crypto.randomUUID(); localStorage.setItem('ma_news_voter_id', id); }
+    return id;
+  };
+  const buttons = [...row.querySelectorAll('[data-reaction]')];
+  async function refresh() {
+    const {data,error} = await client.from('news_reactions')
+      .select('id,reaction,voter_id').eq('news_id',String(newsId));
+    if (error) { status.textContent = 'Reactions are temporarily unavailable.'; return; }
+    const rows = data || [];
+    document.getElementById('articleLikes').textContent = rows.filter(x => x.reaction === 'like').length;
+    document.getElementById('articleDislikes').textContent = rows.filter(x => x.reaction === 'dislike').length;
+    const mine = rows.find(x => x.voter_id === getVoterId());
+    buttons.forEach(b => b.setAttribute('aria-pressed', String(!!mine && mine.reaction === b.dataset.reaction)));
+  }
+  row.addEventListener('click', async event => {
+    const button = event.target.closest('[data-reaction]');
+    if (!button) return;
+    buttons.forEach(b => b.disabled = true);
+    status.textContent = 'Saving your reaction…';
+    const voterId = getVoterId();
+    const {data:existing,error:findError} = await client.from('news_reactions')
+      .select('id,reaction').eq('news_id',String(newsId)).eq('voter_id',voterId).maybeSingle();
+    if (findError) { status.textContent = 'Could not check your previous reaction.'; buttons.forEach(b => b.disabled = false); return; }
+    let result;
+    if (existing && existing.reaction === button.dataset.reaction) {
+      result = await client.from('news_reactions').delete().eq('id',existing.id);
+    } else if (existing) {
+      result = await client.from('news_reactions').update({reaction:button.dataset.reaction}).eq('id',existing.id);
+    } else {
+      result = await client.from('news_reactions').insert({news_id:String(newsId),reaction:button.dataset.reaction,voter_id:voterId});
+    }
+    status.textContent = result.error ? 'Reaction could not be saved. Please try again.' : 'Thank you for your feedback.';
+    await refresh();
+    buttons.forEach(b => b.disabled = false);
+  });
+  await refresh();
 }
 
 async function loadStory() {
@@ -237,6 +282,12 @@ ${data.image_url
 ${sourceInfo.sources.length ? `<section class="sources"><strong>Sources &amp; References</strong><ul>${sourceInfo.sources.map((source,i)=>`<li><a href="${esc(source)}" target="_blank" rel="noopener noreferrer">Source ${i+1}</a></li>`).join('')}</ul></section>` : ''}
 ${relatedHtml}
 
+<div class="reaction-row" id="articleReactions" data-news-id="${esc(data.id)}">
+<button class="reaction-btn" type="button" data-reaction="like" aria-pressed="false">👍 Like <span id="articleLikes">0</span></button>
+<button class="reaction-btn" type="button" data-reaction="dislike" aria-pressed="false">👎 Dislike <span id="articleDislikes">0</span></button>
+</div>
+<div class="reaction-status" id="articleReactionStatus" role="status"></div>
+
 <div class="share">
 
 <a href="https://wa.me/?text=${encodeURIComponent(data.title+' - '+storyUrl)}"
@@ -255,6 +306,8 @@ Copy Link
 
 </div>
 `;
+
+await setupArticleReactions(client, data.id);
 
 document.getElementById('copyLink').addEventListener(
 'click',
