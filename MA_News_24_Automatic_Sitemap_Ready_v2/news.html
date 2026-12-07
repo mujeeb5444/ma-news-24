@@ -178,7 +178,7 @@ document.getElementById('article').innerHTML = `
 <h1>${esc(data.title)}</h1>
 
 <div class="meta">
-By <a href="/about.html">MA News 24</a> · Published <time${date && !isNaN(date) ? ` datetime="${esc(date.toISOString())}"` : ""}>${esc(dateText)}</time>
+By <a href="/author.html">MA News 24 Editorial Desk</a> · Published <time${date && !isNaN(date) ? ` datetime="${esc(date.toISOString())}"` : ""}>${esc(dateText)}</time>
 </div>
 
 ${data.image_url
