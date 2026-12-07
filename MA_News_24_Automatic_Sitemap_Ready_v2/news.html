@@ -218,7 +218,7 @@ By <a href="/author.html">MA News 24 Editorial Desk</a> · Published <time${date
 </div>
 
 ${data.image_url
-? `<img class="hero" src="${esc(data.image_url)}" alt="${esc(data.title)}">`
+? `<img class="hero" src="${esc(data.image_url)}" alt="${esc(data.title)}" fetchpriority="high" decoding="async">`
 : ''}
 
 <div class="body">${esc(sourceInfo.body)}</div>
