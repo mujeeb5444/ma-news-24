@@ -159,8 +159,10 @@ SITE + '/news?id=' + encodeURIComponent(data.id);
 const title =
 (data.title || 'News Article') + ' | MA News 24';
 
+const sourceInfo = extractSource(data.description);
+
 const description =
-String(data.description || 'Read this latest news update on MA News 24.')
+String(sourceInfo.body || 'Read this latest news update on MA News 24.')
 .replace(/\s+/g,' ')
 .slice(0,155);
 
