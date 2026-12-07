@@ -55,6 +55,12 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;pa
 .date{color:var(--muted);font-size:14px}
 .theme{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 14px;font:500 14px "Noto Sans",sans-serif;cursor:pointer}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 0 16px}
+.popular-section{margin:18px 0 24px}
+.popular-news{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.popular-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.popular-card a{color:var(--ink);font-weight:700;text-decoration:none;line-height:1.45}
+.popular-card a:hover{color:var(--brand)}
+.popular-card small{display:block;color:var(--muted);margin-top:8px}
 .news-search{display:flex;gap:8px;margin:4px 0 8px}
 .news-search input{flex:1;min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
 .news-search button{border:1px solid var(--line);border-radius:10px;padding:0 14px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
@@ -205,6 +211,10 @@ button, a { -webkit-tap-highlight-color: transparent; }
   <button id="clearNewsSearch" type="button" aria-label="Clear search" hidden>Clear</button>
 </section>
 <div class="tabs" id="tabs" role="group" aria-label="News categories"></div>
+  <section class="popular-section" aria-labelledby="popularHeading">
+    <div class="category-heading"><h2 id="popularHeading">Most Popular</h2><span>Reader likes</span></div>
+    <div id="popularNews" class="popular-news"><div class="card">Loading popular stories…</div></div>
+  </section>
   <section class="top">
     <div class="lead" id="lead"><span class="cat">Top story</span><h1>News is loading…</h1><p>Please wait while published stories load.</p><small>MA News 24</small></div>
     <div class="side"><h2>In focus</h2><div id="focus"><div class="item">Loading latest stories…</div></div></div>
@@ -435,6 +445,7 @@ async function loadNews() {
     renderNews();
     loadAllPublicComments();
     loadReactions();
+    loadPopularNews();
     $("notice").textContent = allNews.length
       ? `${allNews.length} published ${allNews.length === 1 ? "story" : "stories"} loaded.`
       : "Connected successfully. No published stories are available yet.";
@@ -495,6 +506,26 @@ async function deleteAdminNews(id){
 function getVoterId(){
  let id=localStorage.getItem("ma_news_voter_id");
  if(!id){id=crypto.randomUUID();localStorage.setItem("ma_news_voter_id",id);}return id;
+}
+async function loadPopularNews(){
+ const target=$("popularNews");
+ if(!target||!client)return;
+ try{
+  const {data,error}=await client.from("news_reactions").select("news_id,reaction");
+  if(error)throw error;
+  const likes={};
+  for(const row of data||[])if(row.reaction==="like")likes[String(row.news_id)]=(likes[String(row.news_id)]||0)+1;
+  const ranked=allNews.filter(n=>(likes[String(n.id)]||0)>0)
+   .sort((a,b)=>(likes[String(b.id)]||0)-(likes[String(a.id)]||0)).slice(0,3);
+  target.innerHTML=ranked.length?ranked.map((n,i)=>`
+   <article class="popular-card"><small>TOP ${i+1} · ${likes[String(n.id)]} LIKES</small>
+   <a href="/news?id=${encodeURIComponent(n.id)}">${esc(n.title||"Read this story")}</a>
+   <small>${esc(n.category||"News")}</small></article>`).join("")
+   :'<div class="card">Be the first to like a story. Popular news will appear here.</div>';
+ }catch(err){
+  console.warn("Popular news unavailable:",err);
+  target.innerHTML='<div class="card">Popular stories are temporarily unavailable.</div>';
+ }
 }
 async function loadReactions(){
  const {data,error}=await client.from("news_reactions").select("news_id,reaction,voter_id");
