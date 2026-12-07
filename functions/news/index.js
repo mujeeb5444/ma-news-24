@@ -159,7 +159,7 @@ const asset = await context.next();
       },
       "articleSection": story.category || "News",
       "breadcrumb": {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":SITE},{"@type":"ListItem","position":2,"name":story.category || "News"},{"@type":"ListItem","position":3,"name":story.title || "Latest News"}]},
-      "image": imageUrl ? [imageUrl] : undefined
+      "image": imageUrl ? [{"@type":"ImageObject","url":imageUrl}] : undefined
     };
 
     const dateText = validDate
@@ -238,7 +238,9 @@ const asset = await context.next();
 
     if (imageUrl) {
       html = setMeta(html, "property", "og:image", imageUrl);
+      html = setMeta(html, "property", "og:image:alt", story.title || "MA News 24 news image");
       html = setMeta(html, "name", "twitter:image", imageUrl);
+      html = setMeta(html, "name", "twitter:image:alt", story.title || "MA News 24 news image");
     }
 
     const canonicalTag =
