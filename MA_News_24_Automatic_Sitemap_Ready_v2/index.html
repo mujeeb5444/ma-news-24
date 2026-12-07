@@ -55,6 +55,11 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;pa
 .date{color:var(--muted);font-size:14px}
 .theme{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 14px;font:500 14px "Noto Sans",sans-serif;cursor:pointer}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 0 16px}
+.news-search{display:flex;gap:8px;margin:4px 0 8px}
+.news-search input{flex:1;min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
+.news-search button{border:1px solid var(--line);border-radius:10px;padding:0 14px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
 .tab{flex:none;border:0;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:8px 16px;border-radius:10px;font:500 15px "Noto Sans",sans-serif;cursor:pointer}
 .tab[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
 .tab-count{display:inline-flex;align-items:center;justify-content:center;min-width:22px;margin-left:7px;padding:1px 6px;border-radius:99px;background:var(--bg);color:var(--muted);font-size:11px;font-weight:800}
@@ -194,7 +199,12 @@ button, a { -webkit-tap-highlight-color: transparent; }
     <div><div class="logo">MA News 24</div><div class="date" id="date"></div></div>
     <div style="display:flex;gap:8px;align-items:center"><button class="theme" id="adminOpen" type="button">Admin Login</button><button class="theme" id="theme" type="button">Dark / Light</button></div>
   </header>
-  <div class="tabs" id="tabs" role="group" aria-label="News categories"></div>
+  <section class="news-search" role="search" aria-label="Search news">
+  <label class="sr-only" for="newsSearch">Search news by headline, keyword or category</label>
+  <input id="newsSearch" type="search" placeholder="Search news by headline, keyword or category…" autocomplete="off">
+  <button id="clearNewsSearch" type="button" aria-label="Clear search" hidden>Clear</button>
+</section>
+<div class="tabs" id="tabs" role="group" aria-label="News categories"></div>
   <section class="top">
     <div class="lead" id="lead"><span class="cat">Top story</span><h1>News is loading…</h1><p>Please wait while published stories load.</p><small>MA News 24</small></div>
     <div class="side"><h2>In focus</h2><div id="focus"><div class="item">Loading latest stories…</div></div></div>
@@ -277,7 +287,7 @@ $("theme").onclick = () => {
   root.dataset.theme = dark ? "light" : "dark";
 };
 
-let allNews = [], activeCategory = "All";
+let allNews = [], activeCategory = "All", searchQuery = "";
 let client = null;
 
 function renderNews() {
@@ -303,8 +313,14 @@ function renderNews() {
     return `<button class="tab" type="button" data-category="${esc(c)}" aria-pressed="${c === activeCategory}" title="${count} news">${esc(c)}<span class="tab-count">${count}</span></button>`;
   }).join("");
 
-  const rows = activeCategory === "All" ? allNews : allNews.filter(n => String(n.category || "").trim() === activeCategory);
-  $("listHeading").textContent = activeCategory === "All" ? "Latest headlines" : activeCategory;
+  const categoryRows = activeCategory === "All" ? allNews : allNews.filter(n => String(n.category || "").trim() === activeCategory);
+  const query = searchQuery.trim().toLocaleLowerCase();
+  const rows = query ? categoryRows.filter(n =>
+    [n.title, n.description, n.category].some(value => String(value || "").toLocaleLowerCase().includes(query))
+  ) : categoryRows;
+  $("listHeading").textContent = query
+    ? `Search results for “${searchQuery.trim()}”`
+    : (activeCategory === "All" ? "Latest headlines" : activeCategory);
   $("categoryCount").textContent = `${rows.length} ${rows.length === 1 ? "story" : "stories"}`;
   $("list").innerHTML = rows.length ? rows.map(n => `
     <article class="card">
@@ -331,7 +347,7 @@ function renderNews() {
         </form>
         <p class="form-status" id="comment-status-${esc(n.id)}">Comments appear after Admin approval.</p>
       </section>
-    </article>`).join("") : `<div class="card">No published news in this category yet.</div>`;
+    </article>`).join("") : `<div class="card">${query ? "No matching news found. Try another keyword." : "No published news in this category yet."}</div>`;
 }
 $("list").addEventListener("click", async e => {
   const button = e.target.closest("[data-share]");
@@ -355,6 +371,19 @@ $("list").addEventListener("click", async e => {
       window.prompt("Copy this news link:", shareUrl);
     }
   }
+});
+
+$("newsSearch").addEventListener("input", e => {
+  searchQuery = e.target.value;
+  $("clearNewsSearch").hidden = !searchQuery;
+  renderNews();
+});
+$("clearNewsSearch").addEventListener("click", () => {
+  $("newsSearch").value = "";
+  searchQuery = "";
+  $("clearNewsSearch").hidden = true;
+  renderNews();
+  $("newsSearch").focus();
 });
 
 $("tabs").addEventListener("click", e => {
