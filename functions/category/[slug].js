@@ -14,7 +14,7 @@ export async function onRequestGet({ request, params }) {
   if (!category) return new Response("Category not found", {status:404,headers:{"Content-Type":"text/plain; charset=utf-8","X-Robots-Tag":"noindex"}});
   try {
     const url = new URL(SUPABASE_URL + "/rest/v1/news");
-    url.search = new URLSearchParams({select:"id,title,description,image_url,category,created_at",status:"eq.published",is_published:"eq.true",category:"eq."+category,order:"created_at.desc",limit:"50"}).toString();
+    url.search = new URLSearchParams({select:"id,title,description,image_url,category,created_at",status:"eq.published",category:"eq."+category,order:"created_at.desc",limit:"50"}).toString();
     const response = await fetch(url, {headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
     if (!response.ok) throw new Error("News query failed");
     const stories = await response.json();
