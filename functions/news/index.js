@@ -13,6 +13,19 @@ function escapeHtml(value) {
   })[ch]);
 }
 
+function extractSource(description) {
+  const lines = String(description || "").split(/\r?\n/);
+  const sources = [], body = [];
+  for (const line of lines) {
+    const match = line.match(/^\s*Source:\s*(https?:\/\/\S+)\s*$/i);
+    if (match) {
+      try { const url = new URL(match[1]); if (["http:", "https:"].includes(url.protocol)) sources.push(url.href); else body.push(line); }
+      catch { body.push(line); }
+    } else body.push(line);
+  }
+  return { body: body.join("\n").trim(), sources };
+}
+
 function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -156,7 +169,8 @@ const asset = await context.next();
       <h1>${escapeHtml(story.title || "Latest News")}</h1>
       <div class="meta">By <a href="/author.html">MA News 24 Editorial Desk</a> · Published <time${validDate ? ` datetime="${escapeHtml(validDate)}"` : ""}>${escapeHtml(dateText)}</time></div>
       ${imageUrl ? `<img class="hero" src="${escapeHtml(imageUrl)}" alt="${escapeHtml(story.title || "News image")}">` : ""}
-      <div class="body">${escapeHtml(story.description || "")}</div>
+      <div class="body">${escapeHtml(sourceInfo.body)}</div>
+      ${sourceInfo.sources.length ? `<section class="sources"><strong>Sources &amp; References</strong><ul>${sourceInfo.sources.map((source, i) => `<li><a href="${escapeHtml(source)}" target="_blank" rel="noopener noreferrer">Source ${i + 1}</a></li>`).join("")}</ul></section>` : ""}
       <div class="share">
         <a href="https://wa.me/?text=${encodeURIComponent((story.title || "News") + " - " + canonical)}" target="_blank" rel="noopener">Share on WhatsApp</a>
         <a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(canonical)}" target="_blank" rel="noopener">Share on Facebook</a>
