@@ -112,8 +112,9 @@ const asset = await context.next();
 
     const title = `${story.title || "Latest News"} | MA News 24`;
 
+    const sourceInfo = extractSource(story.description);
     const description = String(
-      story.description || "Read the latest news on MA News 24."
+      sourceInfo.body || "Read the latest news on MA News 24."
     ).replace(/<[^>]*>/g, "").replace(/\s+/g, " ").slice(0, 160);
 
     const canonical =
