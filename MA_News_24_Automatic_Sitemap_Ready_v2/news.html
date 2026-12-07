@@ -32,6 +32,7 @@ body{margin:0;background:#f6f8fc;color:#101828;font:16px/1.7 Arial,sans-serif}
 .hero{width:100%;max-height:480px;object-fit:cover;border-radius:12px;margin:22px 0}
 .body{font-size:18px;white-space:pre-wrap;overflow-wrap:anywhere}
 .sources{margin-top:24px;padding-top:14px;border-top:1px solid #dde3ee;font-size:15px}.sources ul{margin:8px 0;padding-left:22px}.sources a{color:#0b4bd6}
+.related-news{margin-top:28px;padding-top:18px;border-top:1px solid #dde3ee}.related-news h2{font-size:22px;margin:0 0 12px}.related-news ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}.related-news li{padding:12px;border:1px solid #e4e7ec;border-radius:10px}.related-news a{display:block;color:#0b4bd6;font-weight:700;text-decoration:none}.related-news span{display:block;color:#667085;font-size:13px;margin-top:4px}
 .share{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
 .share a,.share button{border:1px solid #d0d5dd;border-radius:8px;padding:10px 14px;background:#fff;color:#101828;text-decoration:none;font:inherit;cursor:pointer}
 .status{color:#667085;padding:30px 0}
@@ -161,6 +162,23 @@ const title =
 
 const sourceInfo = extractSource(data.description);
 
+let relatedStories = [];
+try {
+const {data: relatedData} = await client
+.from('news')
+.select('id,title,category,created_at')
+.eq('status','published')
+.neq('id',id)
+.eq('category',data.category || '')
+.order('created_at',{ascending:false})
+.limit(3);
+if (Array.isArray(relatedData)) relatedStories = relatedData;
+} catch (relatedError) {
+console.error('Related news lookup failed:',relatedError);
+}
+
+const relatedHtml = relatedStories.length ? `<section class="related-news"><h2>Related News</h2><ul>${relatedStories.map(item => `<li><a href="/news?id=${encodeURIComponent(item.id)}">${esc(item.title || 'Read this story')}</a><span>${esc(item.category || 'News')}</span></li>`).join('')}</ul></section>` : '';
+
 const description =
 String(sourceInfo.body || 'Read this latest news update on MA News 24.')
 .replace(/\s+/g,' ')
@@ -201,6 +219,7 @@ ${data.image_url
 
 <div class="body">${esc(sourceInfo.body)}</div>
 ${sourceInfo.sources.length ? `<section class="sources"><strong>Sources &amp; References</strong><ul>${sourceInfo.sources.map((source,i)=>`<li><a href="${esc(source)}" target="_blank" rel="noopener noreferrer">Source ${i+1}</a></li>`).join('')}</ul></section>` : ''}
+${relatedHtml}
 
 <div class="share">
 
