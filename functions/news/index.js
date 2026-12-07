@@ -203,6 +203,11 @@ const asset = await context.next();
       <div class="body">${escapeHtml(sourceInfo.body)}</div>
       ${sourceInfo.sources.length ? `<section class="sources"><strong>Sources &amp; References</strong><ul>${sourceInfo.sources.map((source, i) => `<li><a href="${escapeHtml(source)}" target="_blank" rel="noopener noreferrer">Source ${i + 1}</a></li>`).join("")}</ul></section>` : ""}
       ${relatedHtml}
+      <div class="reaction-row" id="articleReactions" data-news-id="${escapeHtml(story.id)}">
+        <button class="reaction-btn" type="button" data-reaction="like" aria-pressed="false">👍 Like <span id="articleLikes">0</span></button>
+        <button class="reaction-btn" type="button" data-reaction="dislike" aria-pressed="false">👎 Dislike <span id="articleDislikes">0</span></button>
+      </div>
+      <div class="reaction-status" id="articleReactionStatus" role="status"></div>
       <div class="share">
         <a href="https://wa.me/?text=${encodeURIComponent((story.title || "News") + " - " + canonical)}" target="_blank" rel="noopener">Share on WhatsApp</a>
         <a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(canonical)}" target="_blank" rel="noopener">Share on Facebook</a>
