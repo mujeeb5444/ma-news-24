@@ -24,9 +24,7 @@ export async function onRequestGet() {
 
     const response = await fetch(endpoint.toString(), {
       headers: {
-        apikey: SUPABASE_KEY,
-        Authorization: `Bearer ${SUPABASE_KEY}`
-      }
+        apikey: SUPABASE_KEY,}
     });
 
     if (!response.ok) throw new Error("Supabase news sitemap request failed");
