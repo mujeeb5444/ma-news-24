@@ -4,37 +4,15 @@ const SUPABASE_KEY = "sb_publishable_WURwgOFhWX5dwRvOAD3pEw_jGK7kSHA";
 
 function xmlEscape(value) {
   return String(value ?? "").replace(/[&<>"']/g, ch => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&apos;"
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;"
   })[ch]);
 }
 
-export async function onRequestGet() {
-  try {
-    const since = new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString();
-    const endpoint = new URL(`${SUPABASE_URL}/rest/v1/news`);
-    endpoint.searchParams.set("select", "id,title,created_at");
-    endpoint.searchParams.set("status", "eq.published");
-    endpoint.searchParams.set("created_at", `gte.${since}`);
-    endpoint.searchParams.set("order", "created_at.desc");
-    endpoint.searchParams.set("limit", "1000");
-
-    const response = await fetch(endpoint.toString(), {
-      headers: {
-        apikey: SUPABASE_KEY,}
-    });
-
-    if (!response.ok) throw new Error("Supabase news sitemap request failed");
-
-    const stories = await response.json();
-    const urls = (Array.isArray(stories) ? stories : [])
-      .filter(item => item.id && item.title && item.created_at)
-      .filter(item => !Number.isNaN(new Date(item.created_at).getTime()));
-
-    const entries = urls.map(item => {
+function newsSitemapResponse(stories = []) {
+  const entries = stories
+    .filter(item => item && item.id && item.title && item.created_at)
+    .filter(item => !Number.isNaN(new Date(item.created_at).getTime()))
+    .map(item => {
       const loc = `${SITE}/news?id=${encodeURIComponent(item.id)}`;
       const publicationDate = new Date(item.created_at).toISOString();
       return `  <url>
@@ -50,23 +28,44 @@ export async function onRequestGet() {
   </url>`;
     }).join("\n");
 
-    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
 ${entries}
 </urlset>`;
 
-    return new Response(xml, {
-      headers: {
-        "Content-Type": "application/xml; charset=utf-8",
-        "Cache-Control": "public, max-age=300"
-      }
+  return new Response(xml, {
+    status: 200,
+    headers: {
+      "Content-Type": "application/xml; charset=utf-8",
+      "Cache-Control": "public, max-age=300",
+      "X-Content-Type-Options": "nosniff"
+    }
+  });
+}
+
+export async function onRequestGet() {
+  try {
+    const since = new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString();
+    const endpoint = new URL(`${SUPABASE_URL}/rest/v1/news`);
+    endpoint.searchParams.set("select", "id,title,created_at");
+    endpoint.searchParams.set("status", "eq.published");
+    endpoint.searchParams.set("created_at", `gte.${since}`);
+    endpoint.searchParams.set("order", "created_at.desc");
+    endpoint.searchParams.set("limit", "1000");
+
+    const response = await fetch(endpoint.toString(), {
+      headers: { apikey: SUPABASE_KEY },
+      signal: AbortSignal.timeout(12000)
     });
+
+    if (!response.ok) throw new Error(`Supabase returned HTTP ${response.status}`);
+    const stories = await response.json();
+    if (!Array.isArray(stories)) throw new Error("Supabase returned an invalid response");
+    return newsSitemapResponse(stories);
   } catch (error) {
-    console.error("MA News 24 News Sitemap Error:", error);
-    return new Response("News sitemap generation failed", {
-      status: 500,
-      headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }
-    });
+    console.error("MA News 24 News Sitemap fallback:", error);
+    // A valid empty News sitemap is preferable to a plain-text 500 response.
+    return newsSitemapResponse([]);
   }
 }
