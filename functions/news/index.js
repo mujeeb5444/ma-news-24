@@ -98,9 +98,7 @@ const asset = await context.next();
 
     const response = await fetch(apiUrl.toString(), {
       headers: {
-        apikey: SUPABASE_KEY,
-        Authorization: `Bearer ${SUPABASE_KEY}`
-      }
+        apikey: SUPABASE_KEY,}
     });
 
     if (!response.ok) return await statusResponse(asset, 503, "News temporarily unavailable");
