@@ -44,9 +44,7 @@ export async function onRequestGet(context) {
 
     const response = await fetch(apiUrl.toString(), {
       headers: {
-        apikey: SUPABASE_KEY,
-        Authorization: `Bearer ${SUPABASE_KEY}`
-      }
+        apikey: SUPABASE_KEY,}
     });
 
     if (!response.ok) return asset;

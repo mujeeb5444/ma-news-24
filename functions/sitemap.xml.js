@@ -16,9 +16,7 @@ export async function onRequestGet() {
         `${SUPABASE_URL}/rest/v1/news?select=id,created_at&status=eq.published&order=created_at.desc&limit=${limit}&offset=${start}`,
         {
           headers: {
-            apikey: SUPABASE_KEY,
-            Authorization: `Bearer ${SUPABASE_KEY}`
-          }
+            apikey: SUPABASE_KEY,}
         }
       );
 
