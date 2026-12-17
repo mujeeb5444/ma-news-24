@@ -97,8 +97,8 @@ const asset = await context.next();
     apiUrl.searchParams.set("limit", "1");
 
     const response = await fetch(apiUrl.toString(), {
-      headers: {
-        apikey: SUPABASE_KEY,}
+      headers: { apikey: SUPABASE_KEY },
+      signal: AbortSignal.timeout(12000)
     });
 
     if (!response.ok) return await statusResponse(asset, 503, "News temporarily unavailable");
@@ -175,7 +175,8 @@ const asset = await context.next();
       relatedUrl.searchParams.set("order", "created_at.desc");
       relatedUrl.searchParams.set("limit", "3");
       const relatedResponse = await fetch(relatedUrl.toString(), {
-        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+        headers: { apikey: SUPABASE_KEY },
+        signal: AbortSignal.timeout(8000)
       });
       if (relatedResponse.ok) {
         const rows = await relatedResponse.json();
