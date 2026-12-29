@@ -13,3 +13,9 @@
   to = "/.netlify/functions/news-sitemap"
   status = 200
   force = true
+
+[[redirects]]
+  from = "/news"
+  to = "/news.html"
+  status = 200
+  force = true
