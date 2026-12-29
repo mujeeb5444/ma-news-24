@@ -1,2 +1,3 @@
 /sitemap.xml /.netlify/functions/sitemap 200!
 /news-sitemap.xml /.netlify/functions/news-sitemap 200!
+/news /news.html 200!
