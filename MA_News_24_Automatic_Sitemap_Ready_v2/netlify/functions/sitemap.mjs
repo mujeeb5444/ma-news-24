@@ -1,4 +1,4 @@
-const SITE = "https://ma-news-24.pages.dev";
+
 const SUPABASE_URL = "https://gmiwiorhkotptgjtyrmp.supabase.co";
 // Public publishable key only. Never put a service-role or secret key here.
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_WURwgOFhWX5dwRvOAD3pEw_jGK7kSHA";
@@ -10,7 +10,8 @@ const xmlEscape = (value) => String(value ?? "")
   .replaceAll('"', "&quot;")
   .replaceAll("'", "&apos;");
 
-export default async () => {
+export default async (request) => {
+  const SITE = new URL(request.url).origin;
   try {
     const stories = [];
     const pageSize = 1000;
