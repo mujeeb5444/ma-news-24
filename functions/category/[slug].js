@@ -15,9 +15,10 @@ export async function onRequestGet({ request, params }) {
   try {
     const url = new URL(SUPABASE_URL + "/rest/v1/news");
     url.search = new URLSearchParams({select:"id,title,description,image_url,category,created_at",status:"eq.published",category:"eq."+category,order:"created_at.desc",limit:"50"}).toString();
-    const response = await fetch(url, {headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
+    const response = await fetch(url, {headers:{apikey:SUPABASE_KEY},signal:AbortSignal.timeout(12000)});
     if (!response.ok) throw new Error("News query failed");
     const stories = await response.json();
+    if (!Array.isArray(stories)) throw new Error("Invalid news response");
     const canonical = SITE + "/category/" + slug;
     const cards = stories.map(s => `<article class="card"><a href="/news?id=${encodeURIComponent(s.id)}">${s.image_url ? `<img src="${esc(s.image_url)}" alt="${esc(s.title)}" loading="lazy" decoding="async">` : ""}<span class="cat">${esc(category)}</span><h2>${esc(s.title)}</h2><p>${esc(clean(s.description).slice(0,190))}</p><time datetime="${esc(s.created_at)}">${new Date(s.created_at).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})}</time></a></article>`).join("");
     const description = "Latest "+category+" news, updates and headlines from India on MA News 24.";
