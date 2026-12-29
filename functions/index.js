@@ -17,7 +17,7 @@ function cleanDescription(value) {
     .replace(/<[^>]*>/g, " ")
     .replace(/\s+/g, " ")
     .trim()
-    .slice(0, 220).replace(/\\s+\\S*$/, "…");
+    .slice(0, 220).replace(/\s+\S*$/, "…");
 }
 
 function formatDate(value) {
@@ -43,8 +43,8 @@ export async function onRequestGet(context) {
     apiUrl.searchParams.set("limit", "20");
 
     const response = await fetch(apiUrl.toString(), {
-      headers: {
-        apikey: SUPABASE_KEY,}
+      headers: { apikey: SUPABASE_KEY },
+      signal: AbortSignal.timeout(12000)
     });
 
     if (!response.ok) return asset;
