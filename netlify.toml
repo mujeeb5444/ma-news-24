@@ -1,6 +1,6 @@
 [build]
   publish = "MA_News_24_Automatic_Sitemap_Ready_v2"
-  functions = "MA_News_24_Automatic_Sitemap_Ready_v2/netlify/functions"
+  functions = "netlify/functions"
 
 [[redirects]]
   from = "/sitemap.xml"
@@ -11,11 +11,5 @@
 [[redirects]]
   from = "/news-sitemap.xml"
   to = "/.netlify/functions/news-sitemap"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/news"
-  to = "/news.html"
   status = 200
   force = true
