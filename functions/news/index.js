@@ -146,9 +146,9 @@ const asset = await context.next();
       },
       "publisher": {
         "@type": "Organization",
-        "@id": `${SITE}#organization`,
+        "@id": `${SITE}/#organization`,
         "name": "MA News 24",
-        "url": `${SITE}/about.html`,
+        "url": `${SITE}/`,
         "contactPoint": {
           "@type": "ContactPoint",
           "contactType": "editorial contact",
