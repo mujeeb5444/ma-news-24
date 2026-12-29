@@ -12,10 +12,14 @@ function escapeHtml(value) {
   })[ch]);
 }
 
-function cleanDescription(value) {
-  return String(value ?? "")
+function cleanDescription(value, maxLength = 180) {
+  const text = String(value ?? "")
     .replace(/<[^>]*>/g, " ")
+    .replace(/\\s+/g, " ")
     .trim();
+  if (text.length <= maxLength) return text;
+  const shortened = text.slice(0, maxLength).replace(/\\s+\\S*$/, "").trim();
+  return (shortened || text.slice(0, maxLength).trim()) + "…";
 }
 
 function formatDate(value) {
