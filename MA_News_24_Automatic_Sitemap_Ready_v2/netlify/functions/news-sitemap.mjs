@@ -34,7 +34,7 @@ export default async request => {
 
   const entries = rows.filter(row => row && row.id && row.title && row.created_at &&
     !Number.isNaN(new Date(row.created_at).getTime())).map(row => {
-      const loc = site + "/news?id=" + encodeURIComponent(row.id);
+      const loc = site + "/news.html?id=" + encodeURIComponent(row.id);
       return "  <url><loc>" + escapeXml(loc) + "</loc><news:news>" +
         "<news:publication><news:name>MA News 24</news:name><news:language>en</news:language></news:publication>" +
         "<news:publication_date>" + new Date(row.created_at).toISOString() + "</news:publication_date>" +

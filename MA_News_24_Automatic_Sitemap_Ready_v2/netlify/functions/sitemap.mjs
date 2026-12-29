@@ -43,7 +43,7 @@ export default async (request) => {
       offset += pageSize;
     }
 
-    const staticUrls = ["/", "/about.html", "/contact.html"];
+    const staticUrls = ["/", "/about.html", "/contact.html", "/author.html", "/editorial-policy.html", "/corrections-policy.html"];
     const staticEntries = staticUrls.map((path) =>
       `  <url><loc>${xmlEscape(SITE + path)}</loc></url>`
     );
