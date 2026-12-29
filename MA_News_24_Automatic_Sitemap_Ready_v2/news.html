@@ -17,7 +17,7 @@
 
 <title>News Article | MA News 24</title>
 <meta name="description" content="Read the latest news on MA News 24.">
-<link rel="canonical" href="https://inspiring-platypus-ac362f.netlify.app/news">
+<link rel="canonical" href="https://inspiring-platypus-ac362f.netlify.app/news.html">
 
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="MA News 24">
@@ -210,7 +210,7 @@ return;
 }
 
 const storyUrl =
-SITE + '/news?id=' + encodeURIComponent(data.id);
+SITE + '/news.html?id=' + encodeURIComponent(data.id);
 
 const title =
 (data.title || 'News Article') + ' | MA News 24';
@@ -232,7 +232,7 @@ if (Array.isArray(relatedData)) relatedStories = relatedData;
 console.error('Related news lookup failed:',relatedError);
 }
 
-const relatedHtml = relatedStories.length ? `<section class="related-news"><h2>Related News</h2><ul>${relatedStories.map(item => `<li><a href="/news?id=${encodeURIComponent(item.id)}">${esc(item.title || 'Read this story')}</a><span>${esc(item.category || 'News')}</span></li>`).join('')}</ul></section>` : '';
+const relatedHtml = relatedStories.length ? `<section class="related-news"><h2>Related News</h2><ul>${relatedStories.map(item => `<li><a href="/news.html?id=${encodeURIComponent(item.id)}">${esc(item.title || 'Read this story')}</a><span>${esc(item.category || 'News')}</span></li>`).join('')}</ul></section>` : '';
 
 const description =
 String(sourceInfo.body || 'Read this latest news update on MA News 24.')
