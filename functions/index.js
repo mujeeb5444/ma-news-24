@@ -15,9 +15,7 @@ function escapeHtml(value) {
 function cleanDescription(value) {
   return String(value ?? "")
     .replace(/<[^>]*>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 220).replace(/\s+\S*$/, "…");
+    .trim();
 }
 
 function formatDate(value) {

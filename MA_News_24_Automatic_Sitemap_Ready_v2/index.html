@@ -245,7 +245,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   <button id="clearNewsSearch" type="button" aria-label="Clear search" hidden>Clear</button>
 </section>
 <div class="tabs" id="tabs" role="group" aria-label="News categories"></div>
-  <nav class="category-links" aria-label="Browse news by category">
+  <nav class="category-links sr-only" aria-label="Browse news by category">
     <a href="/category/national">National</a>
     <a href="/category/international">International</a>
     <a href="/category/maharashtra">Maharashtra</a>
@@ -329,11 +329,7 @@ const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
   "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
 }[ch]));
 
-const excerpt = value => {
-  const plain = String(value ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
-  if (plain.length <= 220) return plain;
-  return plain.slice(0, 220).replace(/\s+\S*$/, "") + "…";
-};
+const excerpt = value => String(value ?? "").replace(/<[^>]*>/g, " ").trim();
 
 $("date").textContent = new Date().toLocaleDateString("en-IN", {
   weekday:"long", day:"numeric", month:"long", year:"numeric"
