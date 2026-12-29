@@ -55,7 +55,11 @@ export async function onRequestGet() {
     endpoint.searchParams.set("limit", "1000");
 
     const response = await fetch(endpoint.toString(), {
-      headers: { apikey: SUPABASE_KEY },
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${SUPABASE_KEY}`,
+        Accept: "application/json"
+      },
       signal: AbortSignal.timeout(12000)
     });
 
@@ -65,7 +69,6 @@ export async function onRequestGet() {
     return newsSitemapResponse(stories);
   } catch (error) {
     console.error("MA News 24 News Sitemap fallback:", error);
-    // A valid empty News sitemap is preferable to a plain-text 500 response.
     return newsSitemapResponse([]);
   }
 }

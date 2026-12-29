@@ -62,7 +62,11 @@ export async function onRequestGet() {
       endpoint.searchParams.set("offset", String(offset));
 
       const response = await fetch(endpoint.toString(), {
-        headers: { apikey: SUPABASE_KEY },
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`,
+          Accept: "application/json"
+        },
         signal: AbortSignal.timeout(12000)
       });
 
@@ -77,7 +81,6 @@ export async function onRequestGet() {
     return sitemapResponse(buildXml(allNews));
   } catch (error) {
     console.error("MA News 24 sitemap fallback:", error);
-    // Always return a valid XML sitemap, even when the news database is unavailable.
     return sitemapResponse(buildXml());
   }
 }
