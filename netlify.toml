@@ -1,6 +1,6 @@
 [build]
   publish = "MA_News_24_Automatic_Sitemap_Ready_v2"
-  functions = "netlify/functions"
+  functions = "MA_News_24_Automatic_Sitemap_Ready_v2/netlify/functions"
 
 [[redirects]]
   from = "/sitemap.xml"
