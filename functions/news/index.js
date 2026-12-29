@@ -1,7 +1,7 @@
 
 const SUPABASE_URL = "https://gmiwiorhkotptgjtyrmp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_WURwgOFhWX5dwRvOAD3pEw_jGK7kSHA";
-const SITE = "https://ma-news-24.pages.dev";
+const SITE = "https://inspiring-platypus-ac362f.netlify.app";
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, ch => ({
