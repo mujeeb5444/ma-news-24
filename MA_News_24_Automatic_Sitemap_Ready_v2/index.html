@@ -318,7 +318,7 @@ const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
 const excerpt = value => {
   const plain = String(value ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
   if (plain.length <= 220) return plain;
-  return plain.slice(0, 220).replace(/\s+\\S*$/, "") + "…";
+  return plain.slice(0, 220).replace(/\s+\S*$/, "") + "…";
 };
 
 $("date").textContent = new Date().toLocaleDateString("en-IN", {
